@@ -1,0 +1,424 @@
+------------------------------------------------------------------
+-- TABLAS BASE RENOMBRADAS CON PREFIJO: brayanst_
+------------------------------------------------------------------
+
+CREATE TABLE brayanst_categoria (
+  id_categoria      INT AUTO_INCREMENT PRIMARY KEY,
+  nombre            VARCHAR(50) NOT NULL,
+  descripcion       VARCHAR(200)
+);
+
+CREATE TABLE brayanst_habilidad (
+  id_habilidad      INT AUTO_INCREMENT PRIMARY KEY,
+  nombre            VARCHAR(50) NOT NULL,
+  descripcion       VARCHAR(200)
+);
+
+CREATE TABLE brayanst_tipo (
+  id_tipo           INT AUTO_INCREMENT PRIMARY KEY,
+  nombre            VARCHAR(50) NOT NULL,
+  descripcion       VARCHAR(200)
+);
+
+CREATE TABLE brayanst_debilidad (
+  id_debilidad      INT AUTO_INCREMENT PRIMARY KEY,
+  nombre            VARCHAR(50) NOT NULL,
+  descripcion       VARCHAR(200)
+);
+
+CREATE TABLE brayanst_accion (
+  id_accion         INT AUTO_INCREMENT PRIMARY KEY,
+  nombre            VARCHAR(50) NOT NULL,
+  descripcion       VARCHAR(200)
+);
+
+CREATE TABLE brayanst_pais (
+  id_pais           INT AUTO_INCREMENT PRIMARY KEY,
+  nombre            VARCHAR(80) NOT NULL,
+  codigo_iso        VARCHAR(5)
+);
+
+------------------------------------------------------------------
+-- TABLA POKEMON
+------------------------------------------------------------------
+
+CREATE TABLE brayanst_pokemon (
+  id_pokemon        INT AUTO_INCREMENT PRIMARY KEY,
+  numero_pokedex    INT UNIQUE,
+  nombre            VARCHAR(50) NOT NULL,
+  peso              DECIMAL(5,2),
+  altura            DECIMAL(5,2),
+  id_categoria      INT NOT NULL,
+  id_habilidad      INT NOT NULL,
+  evoluciona_de_id  INT NULL,
+  FOREIGN KEY (id_categoria)     REFERENCES brayanst_categoria(id_categoria),
+  FOREIGN KEY (id_habilidad)     REFERENCES brayanst_habilidad(id_habilidad),
+  FOREIGN KEY (evoluciona_de_id) REFERENCES brayanst_pokemon(id_pokemon)
+);
+
+------------------------------------------------------------------
+-- TABLA POKEMON_TIPO
+------------------------------------------------------------------
+
+CREATE TABLE brayanst_pokemon_tipo (
+  id_pokemon        INT,
+  id_tipo           INT,
+  PRIMARY KEY (id_pokemon, id_tipo),
+  FOREIGN KEY (id_pokemon) REFERENCES brayanst_pokemon(id_pokemon),
+  FOREIGN KEY (id_tipo)    REFERENCES brayanst_tipo(id_tipo)
+);
+
+------------------------------------------------------------------
+-- TABLA POKEMON_DEBILIDAD
+------------------------------------------------------------------
+
+CREATE TABLE brayanst_pokemon_debilidad (
+  id_pokemon      INT,
+  id_debilidad    INT,
+  PRIMARY KEY (id_pokemon, id_debilidad),
+  FOREIGN KEY (id_pokemon)   REFERENCES brayanst_pokemon(id_pokemon),
+  FOREIGN KEY (id_debilidad) REFERENCES brayanst_debilidad(id_debilidad)
+);
+
+------------------------------------------------------------------
+-- TABLA POKEMON_ACCION
+------------------------------------------------------------------
+
+CREATE TABLE brayanst_pokemon_accion (
+  id_pokemon        INT,
+  id_accion         INT,
+  valor             INT NOT NULL,
+  PRIMARY KEY (id_pokemon, id_accion),
+  FOREIGN KEY (id_pokemon) REFERENCES brayanst_pokemon(id_pokemon),
+  FOREIGN KEY (id_accion)  REFERENCES brayanst_accion(id_accion)
+);
+
+------------------------------------------------------------------
+-- TABLA JUGADOR
+------------------------------------------------------------------
+
+CREATE TABLE brayanst_jugador (
+  id_jugador        INT AUTO_INCREMENT PRIMARY KEY,
+  nombres           VARCHAR(50) NOT NULL,
+  primer_apellido   VARCHAR(50) NOT NULL,
+  segundo_apellido  VARCHAR(50),
+  email             VARCHAR(100) NOT NULL UNIQUE,
+  celular           VARCHAR(20),
+  fecha_nacimiento  DATE,
+  sexo              CHAR(1),
+  id_pais           INT,
+  FOREIGN KEY (id_pais) REFERENCES brayanst_pais(id_pais)
+);
+
+------------------------------------------------------------------
+-- TABLA COLECCION
+------------------------------------------------------------------
+
+CREATE TABLE brayanst_coleccion (
+  id_captura        INT AUTO_INCREMENT PRIMARY KEY,
+  id_jugador        INT NOT NULL,
+  id_pokemon        INT NOT NULL,
+  fecha_captura     DATE NOT NULL,
+  latitud           DECIMAL(9,6),
+  longitud          DECIMAL(9,6),
+  FOREIGN KEY (id_jugador) REFERENCES brayanst_jugador(id_jugador),
+  FOREIGN KEY (id_pokemon) REFERENCES brayanst_pokemon(id_pokemon)
+);
+
+
+/=================================================================
+// PAIS
+INSERT INTO brayanst_pais (id_pais, nombre, codigo_iso) VALUES (1, 'Colombia', 'CO');
+INSERT INTO brayanst_pais (id_pais, nombre, codigo_iso) VALUES (2, 'México', 'MX');
+INSERT INTO brayanst_pais (id_pais, nombre, codigo_iso) VALUES (3, 'España', 'ES');
+INSERT INTO brayanst_pais (id_pais, nombre, codigo_iso) VALUES (4, 'Chile', 'CL');
+INSERT INTO brayanst_pais (id_pais, nombre, codigo_iso) VALUES (5, 'Perú', 'PE');
+
+/=================================================================
+// CATEGORIA
+INSERT INTO brayanst_categoria VALUES (1, 'Semilla', 'Pokémon de tipo planta en sus primeras etapas.');
+INSERT INTO brayanst_categoria VALUES (2, 'Llama', 'Pokémon asociados al fuego y altas temperaturas.');
+INSERT INTO brayanst_categoria VALUES (3, 'Tortuga', 'Pokémon con caparazón y afinidad al agua.');
+INSERT INTO brayanst_categoria VALUES (4, 'Ratón', 'Pokémon pequeños y ágiles.');
+INSERT INTO brayanst_categoria VALUES (5, 'Globo', 'Pokémon de cuerpo blando e inflable.');
+INSERT INTO brayanst_categoria VALUES (6, 'Felino', 'Pokémon con características de gato.');
+INSERT INTO brayanst_categoria VALUES (7, 'Pato', 'Pokémon con forma de ave acuática.');
+INSERT INTO brayanst_categoria VALUES (8, 'Lucha', 'Pokémon centrados en el combate cuerpo a cuerpo.');
+
+/=================================================================
+// HABILIDAD
+INSERT INTO brayanst_habilidad VALUES (1, 'Espesura', 'Aumenta los ataques de tipo planta en situaciones críticas.');
+INSERT INTO brayanst_habilidad VALUES (2, 'Mar Llamas', 'Aumenta los ataques de tipo fuego en situaciones críticas.');
+INSERT INTO brayanst_habilidad VALUES (3, 'Torrente', 'Aumenta los ataques de tipo agua en situaciones críticas.');
+INSERT INTO brayanst_habilidad VALUES (4, 'Electricidad Estática', 'Puede paralizar al contacto.');
+INSERT INTO brayanst_habilidad VALUES (5, 'Gran Encanto', 'Puede enamorar al rival por contacto.');
+INSERT INTO brayanst_habilidad VALUES (6, 'Recogida', 'Puede encontrar objetos tras los combates.');
+INSERT INTO brayanst_habilidad VALUES (7, 'Humedad', 'Evita movimientos explosivos.');
+INSERT INTO brayanst_habilidad VALUES (8, 'Agallas', 'Aumenta el ataque si sufre problemas de estado.');
+
+/=================================================================
+// TIPO
+INSERT INTO brayanst_tipo VALUES (1, 'Planta', 'Afinidad con ataques vegetales.');
+INSERT INTO brayanst_tipo VALUES (2, 'Veneno', 'Afinidad con sustancias tóxicas.');
+INSERT INTO brayanst_tipo VALUES (3, 'Fuego', 'Afinidad con altas temperaturas.');
+INSERT INTO brayanst_tipo VALUES (4, 'Agua', 'Afinidad con el medio acuático.');
+INSERT INTO brayanst_tipo VALUES (5, 'Eléctrico', 'Afinidad con la electricidad.');
+INSERT INTO brayanst_tipo VALUES (6, 'Normal', 'Sin afinidad elemental específica.');
+INSERT INTO brayanst_tipo VALUES (7, 'Psíquico', 'Poderes mentales.');
+INSERT INTO brayanst_tipo VALUES (8, 'Lucha', 'Especialistas en combate físico.');
+
+/=================================================================
+// DEBILIDAD
+INSERT INTO brayanst_debilidad VALUES (1, 'Fuego', 'Débil frente a ataques de tipo fuego.');
+INSERT INTO brayanst_debilidad VALUES (2, 'Agua', 'Débil frente a ataques de tipo agua.');
+INSERT INTO brayanst_debilidad VALUES (3, 'Planta', 'Débil frente a ataques de tipo planta.');
+INSERT INTO brayanst_debilidad VALUES (4, 'Eléctrico', 'Débil frente a ataques de tipo eléctrico.');
+INSERT INTO brayanst_debilidad VALUES (5, 'Tierra', 'Débil frente a tierra.');
+INSERT INTO brayanst_debilidad VALUES (6, 'Hielo', 'Débil frente a ataques de tipo hielo.');
+INSERT INTO brayanst_debilidad VALUES (7, 'Lucha', 'Débil frente a ataques de tipo lucha.');
+
+/=================================================================
+// ACCIONES
+INSERT INTO brayanst_accion VALUES (1, 'Ataque Rápido', 'Ataque físico veloz.');
+INSERT INTO brayanst_accion VALUES (2, 'Placaje', 'Carga física básica.');
+INSERT INTO brayanst_accion VALUES (3, 'Lanzallamas', 'Ataque de fuego potente.');
+INSERT INTO brayanst_accion VALUES (4, 'Hidrobomba', 'Potente ataque de agua.');
+INSERT INTO brayanst_accion VALUES (5, 'Impactrueno', 'Ataque eléctrico rápido.');
+INSERT INTO brayanst_accion VALUES (6, 'Psicorrayo', 'Rayo de poder psíquico.');
+INSERT INTO brayanst_accion VALUES (7, 'Golpe Karate', 'Ataque físico de tipo lucha.');
+INSERT INTO brayanst_accion VALUES (8, 'Canto', 'Puede inducir sueño.');
+
+/=================================================================
+// POKEMON
+INSERT INTO brayanst_pokemon VALUES (1, 1,  'Bulbasaur',   6.9, 0.7, 1, 1, NULL);
+INSERT INTO brayanst_pokemon VALUES (2, 2,  'Ivysaur',    13.0, 1.0, 1, 1, 1);
+INSERT INTO brayanst_pokemon VALUES (3, 3,  'Venusaur',  100.0, 2.0, 1, 1, 2);
+
+INSERT INTO brayanst_pokemon VALUES (4, 4,  'Charmander',  8.5, 0.6, 2, 2, NULL);
+INSERT INTO brayanst_pokemon VALUES (5, 5,  'Charmeleon', 19.0, 1.1, 2, 2, 4);
+INSERT INTO brayanst_pokemon VALUES (6, 6,  'Charizard',  90.5, 1.7, 2, 2, 5);
+
+INSERT INTO brayanst_pokemon VALUES (7, 7,  'Squirtle',   9.0, 0.5, 3, 3, NULL);
+INSERT INTO brayanst_pokemon VALUES (8, 8,  'Wartortle', 22.5, 1.0, 3, 3, 7);
+INSERT INTO brayanst_pokemon VALUES (9, 9,  'Blastoise', 85.5, 1.6, 3, 3, 8);
+
+INSERT INTO brayanst_pokemon VALUES (10, 25, 'Pikachu',    6.0, 0.4, 4, 4, NULL);
+INSERT INTO brayanst_pokemon VALUES (11, 26, 'Raichu',    30.0, 0.8, 4, 4, 10);
+
+INSERT INTO brayanst_pokemon VALUES (12, 39, 'Jigglypuff', 5.5, 0.5, 5, 5, NULL);
+INSERT INTO brayanst_pokemon VALUES (13, 52, 'Meowth',     4.2, 0.4, 6, 6, NULL);
+INSERT INTO brayanst_pokemon VALUES (14, 54, 'Psyduck',   19.6, 0.8, 7, 7, NULL);
+INSERT INTO brayanst_pokemon VALUES (15, 66, 'Machop',    19.5, 0.8, 8, 8, NULL);
+
+/=================================================================
+// RELACION POKEMOS_TIPO
+-- Bulbasaur, Ivysaur, Venusaur: Planta/Veneno
+INSERT INTO brayanst_pokemon_tipo VALUES (1,1);
+INSERT INTO brayanst_pokemon_tipo VALUES (1,2);
+INSERT INTO brayanst_pokemon_tipo VALUES (2,1);
+INSERT INTO brayanst_pokemon_tipo VALUES (2,2);
+INSERT INTO brayanst_pokemon_tipo VALUES (3,1);
+INSERT INTO brayanst_pokemon_tipo VALUES (3,2);
+
+-- Charmander → Charizard: Fuego
+INSERT INTO brayanst_pokemon_tipo VALUES (4,3);
+INSERT INTO brayanst_pokemon_tipo VALUES (5,3);
+INSERT INTO brayanst_pokemon_tipo VALUES (6,3);
+
+-- Squirtle → Blastoise: Agua
+INSERT INTO brayanst_pokemon_tipo VALUES (7,4);
+INSERT INTO brayanst_pokemon_tipo VALUES (8,4);
+INSERT INTO brayanst_pokemon_tipo VALUES (9,4);
+
+-- Pikachu, Raichu: Eléctrico
+INSERT INTO brayanst_pokemon_tipo VALUES (10,5);
+INSERT INTO brayanst_pokemon_tipo VALUES (11,5);
+
+-- Jigglypuff y Meowth: Normal
+INSERT INTO brayanst_pokemon_tipo VALUES (12,6);
+INSERT INTO brayanst_pokemon_tipo VALUES (13,6);
+
+-- Psyduck: Agua y Psíquico
+INSERT INTO brayanst_pokemon_tipo VALUES (14,4);
+INSERT INTO brayanst_pokemon_tipo VALUES (14,7);
+
+-- Machop: Lucha
+INSERT INTO brayanst_pokemon_tipo VALUES (15,8);
+
+/=================================================================
+// RELACION POKEMON_DEBILIDAD
+-- Planta/Veneno
+INSERT INTO brayanst_pokemon_debilidad VALUES (1,1);
+INSERT INTO brayanst_pokemon_debilidad VALUES (1,6);
+INSERT INTO brayanst_pokemon_debilidad VALUES (2,1);
+INSERT INTO brayanst_pokemon_debilidad VALUES (2,6);
+INSERT INTO brayanst_pokemon_debilidad VALUES (3,1);
+INSERT INTO brayanst_pokemon_debilidad VALUES (3,6);
+
+-- Fuego
+INSERT INTO brayanst_pokemon_debilidad VALUES (4,2);
+INSERT INTO brayanst_pokemon_debilidad VALUES (4,5);
+INSERT INTO brayanst_pokemon_debilidad VALUES (5,2);
+INSERT INTO brayanst_pokemon_debilidad VALUES (5,5);
+-- Charizard: incluyo Fuego para tu consulta especial
+INSERT INTO brayanst_pokemon_debilidad VALUES (6,1);
+INSERT INTO brayanst_pokemon_debilidad VALUES (6,2);
+INSERT INTO brayanst_pokemon_debilidad VALUES (6,5);
+
+-- Agua
+INSERT INTO brayanst_pokemon_debilidad VALUES (7,3);
+INSERT INTO brayanst_pokemon_debilidad VALUES (7,4);
+INSERT INTO brayanst_pokemon_debilidad VALUES (8,3);
+INSERT INTO brayanst_pokemon_debilidad VALUES (8,4);
+INSERT INTO brayanst_pokemon_debilidad VALUES (9,3);
+INSERT INTO brayanst_pokemon_debilidad VALUES (9,4);
+
+-- Eléctrico
+INSERT INTO brayanst_pokemon_debilidad VALUES (10,5);
+INSERT INTO brayanst_pokemon_debilidad VALUES (11,5);
+
+-- Normal
+INSERT INTO brayanst_pokemon_debilidad VALUES (12,7);
+INSERT INTO brayanst_pokemon_debilidad VALUES (13,7);
+
+-- Psyduck
+INSERT INTO brayanst_pokemon_debilidad VALUES (14,3);
+INSERT INTO brayanst_pokemon_debilidad VALUES (14,4);
+INSERT INTO brayanst_pokemon_debilidad VALUES (14,7);
+
+-- Machop
+INSERT INTO brayanst_pokemon_debilidad VALUES (15,6);
+
+/=================================================================
+// RELACION POKEMON_ACCION
+-- Bulbasaur
+INSERT INTO brayanst_pokemon_accion VALUES (1,1,40);
+INSERT INTO brayanst_pokemon_accion VALUES (1,2,35);
+
+-- Ivysaur
+INSERT INTO brayanst_pokemon_accion VALUES (2,1,55);
+INSERT INTO brayanst_pokemon_accion VALUES (2,2,50);
+
+-- Venusaur
+INSERT INTO brayanst_pokemon_accion VALUES (3,1,70);
+INSERT INTO brayanst_pokemon_accion VALUES (3,2,65);
+
+-- Charmander
+INSERT INTO brayanst_pokemon_accion VALUES (4,1,45);
+INSERT INTO brayanst_pokemon_accion VALUES (4,3,60);
+
+-- Charmeleon
+INSERT INTO brayanst_pokemon_accion VALUES (5,1,55);
+INSERT INTO brayanst_pokemon_accion VALUES (5,3,75);
+
+-- Charizard
+INSERT INTO brayanst_pokemon_accion VALUES (6,1,75);
+INSERT INTO brayanst_pokemon_accion VALUES (6,3,95);
+
+-- Squirtle
+INSERT INTO brayanst_pokemon_accion VALUES (7,2,40);
+INSERT INTO brayanst_pokemon_accion VALUES (7,4,65);
+
+-- Wartortle
+INSERT INTO brayanst_pokemon_accion VALUES (8,2,55);
+INSERT INTO brayanst_pokemon_accion VALUES (8,4,80);
+
+-- Blastoise
+INSERT INTO brayanst_pokemon_accion VALUES (9,2,70);
+INSERT INTO brayanst_pokemon_accion VALUES (9,4,100);
+
+-- Pikachu
+INSERT INTO brayanst_pokemon_accion VALUES (10,1,55);
+INSERT INTO brayanst_pokemon_accion VALUES (10,5,60);
+
+-- Raichu
+INSERT INTO brayanst_pokemon_accion VALUES (11,1,70);
+INSERT INTO brayanst_pokemon_accion VALUES (11,5,85);
+
+-- Jigglypuff
+INSERT INTO brayanst_pokemon_accion VALUES (12,2,30);
+INSERT INTO brayanst_pokemon_accion VALUES (12,8,20);
+
+-- Meowth
+INSERT INTO brayanst_pokemon_accion VALUES (13,1,45);
+INSERT INTO brayanst_pokemon_accion VALUES (13,2,40);
+
+-- Psyduck
+INSERT INTO brayanst_pokemon_accion VALUES (14,4,70);
+INSERT INTO brayanst_pokemon_accion VALUES (14,6,60);
+
+-- Machop
+INSERT INTO brayanst_pokemon_accion VALUES (15,2,50);
+INSERT INTO brayanst_pokemon_accion VALUES (15,7,75);
+
+/=================================================================
+// JUGADORES
+INSERT INTO brayanst_jugador VALUES 
+(1,'Antonio','López','Ramírez','antonio@example.com','3001112233',DATE '2005-03-15','M',1);
+
+INSERT INTO brayanst_jugador VALUES 
+(2,'Natalia','Pérez','García','natalia@example.com','3002223344',DATE '2004-07-20','F',1);
+
+INSERT INTO brayanst_jugador VALUES 
+(3,'Carlos','Gómez','Hernández','carlos@example.com','3003334455',DATE '1995-01-10','M',2);
+
+INSERT INTO brayanst_jugador VALUES 
+(4,'Felipe','Mosquera','Murillo','felipe@example.com','3004445566',DATE '2004-02-28','M',3);
+
+INSERT INTO brayanst_jugador VALUES 
+(5,'Brayan','Tigreros','Gonzalez','brayan@example.com','3005556677',DATE '2006-08-05','M',4);
+
+
+/=================================================================
+// COLECCION
+-- Antonio
+INSERT INTO brayanst_coleccion VALUES (1,1,4, DATE '2025-01-10',3.4510,-76.5320);
+INSERT INTO brayanst_coleccion VALUES (2,1,7, DATE '2025-01-12',3.4520,-76.5330);
+INSERT INTO brayanst_coleccion VALUES (3,1,10,DATE '2025-01-15',3.4530,-76.5340);
+INSERT INTO brayanst_coleccion VALUES (4,1,6, DATE '2025-01-18',3.4540,-76.5350);
+
+-- Natalia
+INSERT INTO brayanst_coleccion VALUES (5,2,4, DATE '2025-02-01',3.4600,-76.5400);
+INSERT INTO brayanst_coleccion VALUES (6,2,7, DATE '2025-02-03',3.4610,-76.5410);
+INSERT INTO brayanst_coleccion VALUES (7,2,10,DATE '2025-02-05',3.4620,-76.5420);
+
+-- Carlos
+INSERT INTO brayanst_coleccion VALUES (8, 3,1, DATE '2025-03-01',19.4326,-99.1332);
+INSERT INTO brayanst_coleccion VALUES (9, 3,2, DATE '2025-03-02',19.4327,-99.1333);
+INSERT INTO brayanst_coleccion VALUES (10,3,3, DATE '2025-03-03',19.4328,-99.1334);
+INSERT INTO brayanst_coleccion VALUES (11,3,12,DATE '2025-03-04',19.4329,-99.1335);
+
+-- Felipe
+INSERT INTO brayanst_coleccion VALUES (12,4,13,DATE '2025-03-10',40.4168,-3.7038);
+INSERT INTO brayanst_coleccion VALUES (13,4,14,DATE '2025-03-11',40.4169,-3.7039);
+INSERT INTO brayanst_coleccion VALUES (14,4,15,DATE '2025-03-12',40.4170,-3.7040);
+
+-- Brayan (tiene todos)
+INSERT INTO brayanst_coleccion VALUES (15,5,1, DATE '2025-04-01',-33.4489,-70.6693);
+INSERT INTO brayanst_coleccion VALUES (16,5,2, DATE '2025-04-02',-33.4490,-70.6694);
+INSERT INTO brayanst_coleccion VALUES (17,5,3, DATE '2025-04-03',-33.4491,-70.6695);
+INSERT INTO brayanst_coleccion VALUES (18,5,4, DATE '2025-04-04',-33.4492,-70.6696);
+INSERT INTO brayanst_coleccion VALUES (19,5,5, DATE '2025-04-05',-33.4493,-70.6697);
+INSERT INTO brayanst_coleccion VALUES (20,5,6, DATE '2025-04-06',-33.4494,-70.6698);
+INSERT INTO brayanst_coleccion VALUES (21,5,7, DATE '2025-04-07',-33.4495,-70.6699);
+INSERT INTO brayanst_coleccion VALUES (22,5,8, DATE '2025-04-08',-33.4496,-70.6700);
+INSERT INTO brayanst_coleccion VALUES (23,5,9, DATE '2025-04-09',-33.4497,-70.6701);
+INSERT INTO brayanst_coleccion VALUES (24,5,10,DATE '2025-04-10',-33.4498,-70.6702);
+INSERT INTO brayanst_coleccion VALUES (25,5,11,DATE '2025-04-11',-33.4499,-70.6703);
+INSERT INTO brayanst_coleccion VALUES (26,5,12,DATE '2025-04-12',-33.4500,-70.6704);
+INSERT INTO brayanst_coleccion VALUES (27,5,13,DATE '2025-04-13',-33.4501,-70.6705);
+INSERT INTO brayanst_coleccion VALUES (28,5,14,DATE '2025-04-14',-33.4502,-70.6706);
+INSERT INTO brayanst_coleccion VALUES (29,5,15,DATE '2025-04-15',-33.4503,-70.6707);
+
+// Agregar columnas para JWT para jugadores
+ALTER TABLE brayanst_jugador
+  ADD contraseña VARCHAR(200);
+
+ALTER TABLE brayanst_jugador
+  ADD rol VARCHAR(20) DEFAULT 'USER';
+
+ALTER TABLE brayanst_jugador
+  ADD estado TINYINT(1) DEFAULT 1;
+  
+  SELECT * FROM brayanst_categoria WHERE id_categoria = 1;
+

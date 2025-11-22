@@ -1,0 +1,8 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<OSDM_Design class="oracle.dbtools.crest.model.design.Design" name="Pokemones MER" id="9D765E6F-9134-BAC4-0B19-F7E93D39BA3F" version="3.5">
+<createdBy>btigr</createdBy>
+<createdTime>2025-11-13 21:34:48 UTC</createdTime>
+<ownerDesignName>Pokemones MER</ownerDesignName>
+<capitalNames>false</capitalNames>
+<designId>9D765E6F-9134-BAC4-0B19-F7E93D39BA3F</designId>
+</OSDM_Design>

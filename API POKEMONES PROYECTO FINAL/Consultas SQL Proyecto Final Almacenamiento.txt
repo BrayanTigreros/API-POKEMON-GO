@@ -1,0 +1,112 @@
+// CONSUTLAS SQL A LA BASE DE DATOS
+
+// 1. Consultar el nombre, primer apellido y segundo apellido, el email y el número el celular, de
+los jugadores hombres, menores de edad.
+
+SELECT 
+    nombres,
+    primer_apellido,
+    segundo_apellido,
+    email,
+    celular
+FROM brayanst_jugador
+WHERE sexo = 'M'
+  AND TIMESTAMPDIFF(YEAR, fecha_nacimiento, CURDATE()) < 18;
+
+
+// 2. Cuáles son los POKÉMON, cuyo Tipo es el Fuego, y cuya Debilidad es el Fuego.
+
+SELECT DISTINCT p.nombre
+FROM brayanst_pokemon p
+JOIN brayanst_pokemon_tipo pt      ON p.id_pokemon = pt.id_pokemon
+JOIN brayanst_tipo t               ON pt.id_tipo = t.id_tipo
+JOIN brayanst_pokemon_debilidad pd ON p.id_pokemon = pd.id_pokemon
+JOIN brayanst_debilidad d          ON pd.id_debilidad = d.id_debilidad
+WHERE t.nombre = 'Fuego'
+  AND d.nombre = 'Fuego';
+
+// 3. Cuáles son los POKÉMON que tiene Antonio, que no tiene Natalia.
+
+SELECT p.nombre
+FROM brayanst_coleccion c
+JOIN brayanst_jugador j ON c.id_jugador = j.id_jugador
+JOIN brayanst_pokemon p ON c.id_pokemon = p.id_pokemon
+WHERE j.nombres = 'Antonio'
+  AND p.id_pokemon NOT IN (
+        SELECT p2.id_pokemon
+        FROM brayanst_coleccion c2
+        JOIN brayanst_jugador j2 ON c2.id_jugador = j2.id_jugador
+        JOIN brayanst_pokemon p2 ON c2.id_pokemon = p2.id_pokemon
+        WHERE j2.nombres = 'Natalia'
+);
+
+// 4. Cuál es el Nombre del jugador, el nombre del POKEMON, el peso del POKÉMON y altura
+del POKEMON, de la colección de cada uno de los jugadores.
+
+SELECT 
+    j.nombres AS jugador,
+    j.primer_apellido,
+    p.nombre AS pokemon,
+    p.peso,
+    p.altura
+FROM brayanst_coleccion c
+JOIN brayanst_jugador j ON c.id_jugador = j.id_jugador
+JOIN brayanst_pokemon p ON c.id_pokemon = p.id_pokemon
+ORDER BY j.nombres;
+
+
+// 5. Cuáles son los jugadores que ya terminaron de coleccionar todos los POKEMON.
+
+SELECT 
+    j.id_jugador,
+    j.nombres,
+    j.primer_apellido
+FROM brayanst_jugador j
+JOIN brayanst_coleccion c ON j.id_jugador = c.id_jugador
+GROUP BY j.id_jugador, j.nombres, j.primer_apellido
+HAVING COUNT(DISTINCT c.id_pokemon) = (SELECT COUNT(*) FROM brayanst_pokemon);
+
+// 6. Por POKÉMON, sin importar la acción base, cuanto es su total de valor acumulado, el
+máximo valor, el mínimo valor y el promedio por valor.
+
+SELECT 
+    p.nombre,
+    SUM(a.valor) AS total_valor,
+    MAX(a.valor) AS max_valor,
+    MIN(a.valor) AS min_valor,
+    AVG(a.valor) AS promedio_valor
+FROM brayanst_pokemon p
+JOIN brayanst_pokemon_accion a
+    ON p.id_pokemon = a.id_pokemon
+GROUP BY p.id_pokemon, p.nombre;
+
+
+// 7. De los POKÉMON que evolucionan, indique solamente las personas que los han
+capturado.
+
+SELECT DISTINCT 
+    j.nombres,
+    j.primer_apellido
+FROM brayanst_coleccion c
+JOIN brayanst_jugador j ON c.id_jugador = j.id_jugador
+JOIN brayanst_pokemon p ON c.id_pokemon = p.id_pokemon
+WHERE p.evoluciona_de_id IS NOT NULL;
+
+// 8. Indique la captura de POKÉMON más reciente, la más antigua, cuantos POKEMON han
+sido capturados en total.
+
+SELECT *
+FROM brayanst_coleccion
+ORDER BY fecha_captura DESC
+LIMIT 1;
+
+
+SELECT *
+FROM brayanst_coleccion
+ORDER BY fecha_captura ASC
+LIMIT 1;
+
+SELECT COUNT(*) AS total_capturas
+FROM brayanst_coleccion;
+
+
